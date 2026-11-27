@@ -15,7 +15,7 @@ public class StudentService {
     private StudentRepository studentRepository;
 
     public List<Student> getAllStudents() {
-        return studentRepository.findAll();
+        return studentRepository.findAllByOrderByIdAsc();
     }
 
     public Optional<Student> getStudentById(Long id) {
@@ -23,43 +23,31 @@ public class StudentService {
     }
 
     public Student registerStudent(Student student) {
-        if (studentRepository.existsByRollNo(student.getRollNo())) {
-            throw new RuntimeException("Roll number " + student.getRollNo() + " is already registered!");
-        }
-        if (studentRepository.existsByAdmissionNo(student.getAdmissionNo())) {
-            throw new RuntimeException("Admission number " + student.getAdmissionNo() + " is already registered!");
-        }
         return studentRepository.save(student);
-    }
-
-    public void deleteStudent(Long id) {
-        studentRepository.deleteById(id);
     }
 
     public Student updateStudent(Long id, Student studentDetails) {
         Student student = studentRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Student not found with id: " + id));
+                .orElseThrow(() -> new RuntimeException("Student not found with ID: " + id));
 
         student.setFirstName(studentDetails.getFirstName());
         student.setLastName(studentDetails.getLastName());
-        student.setDepartment(studentDetails.getDepartment());
-        student.setSemester(studentDetails.getSemester());
-        student.setGpa(studentDetails.getGpa());
+        student.setDob(studentDetails.getDob());
         student.setGender(studentDetails.getGender());
+        student.setDepartment(studentDetails.getDepartment());
+        student.setYear(studentDetails.getYear());
+        student.setFatherName(studentDetails.getFatherName());
+        student.setParentPhone(studentDetails.getParentPhone());
         student.setEmail(studentDetails.getEmail());
         student.setPhone(studentDetails.getPhone());
-        student.setDob(studentDetails.getDob());
-        student.setBloodGroup(studentDetails.getBloodGroup());
-        student.setNationality(studentDetails.getNationality());
-        student.setFatherName(studentDetails.getFatherName());
-        student.setMotherName(studentDetails.getMotherName());
-        student.setFatherOccupation(studentDetails.getFatherOccupation());
-        student.setParentPhone(studentDetails.getParentPhone());
-        student.setAddress(studentDetails.getAddress());
-        student.setCity(studentDetails.getCity());
-        student.setState(studentDetails.getState());
-        student.setPinCode(studentDetails.getPinCode());
 
         return studentRepository.save(student);
+    }
+
+    public void deleteStudent(Long id) {
+        if (!studentRepository.existsById(id)) {
+            throw new RuntimeException("Student not found with ID: " + id);
+        }
+        studentRepository.deleteById(id);
     }
 }

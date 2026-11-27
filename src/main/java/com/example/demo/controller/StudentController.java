@@ -17,13 +17,13 @@ public class StudentController {
     @Autowired
     private StudentService studentService;
 
-    // 1. GET ALL STUDENTS: http://localhost:8080/api/students
+    // GET all students
     @GetMapping
-    public ResponseEntity<List<Student>> getAllStudents() {
-        return ResponseEntity.ok(studentService.getAllStudents());
+    public List<Student> getAllStudents() {
+        return studentService.getAllStudents();
     }
 
-    // 2. GET STUDENT BY ID: http://localhost:8080/api/students/{id}
+    // GET student by ID
     @GetMapping("/{id}")
     public ResponseEntity<Student> getStudentById(@PathVariable Long id) {
         return studentService.getStudentById(id)
@@ -31,32 +31,32 @@ public class StudentController {
                 .orElse(ResponseEntity.notFound().build());
     }
 
-    // 3. POST REGISTER STUDENT: http://localhost:8080/api/students
+    // POST create student
     @PostMapping
-    public ResponseEntity<?> registerStudent(@RequestBody Student student) {
+    public ResponseEntity<Student> registerStudent(@RequestBody Student student) {
+        Student savedStudent = studentService.registerStudent(student);
+        return new ResponseEntity<>(savedStudent, HttpStatus.CREATED);
+    }
+
+    // PUT update student
+    @PutMapping("/{id}")
+    public ResponseEntity<?> updateStudent(@PathVariable Long id, @RequestBody Student studentDetails) {
         try {
-            Student savedStudent = studentService.registerStudent(student);
-            return new ResponseEntity<>(savedStudent, HttpStatus.CREATED);
+            Student updated = studentService.updateStudent(id, studentDetails);
+            return ResponseEntity.ok(updated);
         } catch (RuntimeException e) {
-            return ResponseEntity.badRequest().body(e.getMessage());
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(e.getMessage());
         }
     }
 
-    // 4. DELETE STUDENT: http://localhost:8080/api/students/{id}
+    // DELETE student
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deleteStudent(@PathVariable Long id) {
-        studentService.deleteStudent(id);
-        return ResponseEntity.noContent().build();
-    }
-
-    // 5. PUT UPDATE STUDENT: http://localhost:8080/api/students/{id}
-    @PutMapping("/{id}")
-    public ResponseEntity<?> updateStudent(@PathVariable Long id, @RequestBody Student student) {
         try {
-            Student updated = studentService.updateStudent(id, student);
-            return ResponseEntity.ok(updated);
+            studentService.deleteStudent(id);
+            return ResponseEntity.noContent().build();
         } catch (RuntimeException e) {
-            return ResponseEntity.badRequest().body(e.getMessage());
+            return ResponseEntity.notFound().build();
         }
     }
 }
